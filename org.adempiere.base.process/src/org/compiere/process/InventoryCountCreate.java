@@ -238,21 +238,25 @@ public class InventoryCountCreate extends SvrProcess
 			   .append(")");
 	
 		//[SIS] 8392, 8998
-		if (p_SIS_MClass_ID != 0) {
-			String sqlAdd = "";
-			if (p_SIS_MClass_ID != 0) {
-				sqlAdd += " p.SIS_MClass_ID IN (?) ";
-			}
-			sql.append(" and ("+sqlAdd+") ");
-		} else if (p_SIS_Subbrand_ID != 0) {
-			String sqlAdd = "";
-			if (p_SIS_Subbrand_ID != 0) {
-				sqlAdd += " p.SIS_Subbrand_ID IN (?) ";
-			}
-			sql.append(" and ("+sqlAdd+") ");
+//		if (p_SIS_MClass_ID != 0) {
+//			String sqlAdd = "";
+//			if (p_SIS_MClass_ID != 0) {
+//				sqlAdd += " p.SIS_MClass_ID IN (?) ";
+//			}
+//			sql.append(" and ("+sqlAdd+") ");
+//		} else if (p_SIS_Subbrand_ID != 0) {
+//			String sqlAdd = "";
+//			if (p_SIS_Subbrand_ID != 0) {
+//				sqlAdd += " p.SIS_Subbrand_ID IN (?) ";
+//			}
+//			sql.append(" and ("+sqlAdd+") ");
+//		}
+		if (p_SIS_Subbrand_ID != 0) {
+			sql.append("and p.SIS_Subbrand_ID = ? ");
 		}
-		
-		
+		if (p_SIS_MClass_ID != 0) {
+			sql.append("and p.SIS_MClass_ID = ? ");
+		}
 			
 		//	Do not overwrite existing records
 		if (!p_DeleteOld)

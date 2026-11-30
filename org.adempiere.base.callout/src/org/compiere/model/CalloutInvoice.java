@@ -386,6 +386,11 @@ public class CalloutInvoice extends CalloutEngine
 	 */
 	public String charge (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
 	{
+		//[SIS] - 9018
+		if (mTab.get_ValueAsString(MInvoice.COLUMNNAME_DocStatus).equalsIgnoreCase(MInvoice.STATUS_Completed)) {
+			return "";
+		}
+		
 		Integer C_Charge_ID = (Integer)value;
 		if (C_Charge_ID == null || C_Charge_ID.intValue() == 0)
 			return "";

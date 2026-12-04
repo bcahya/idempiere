@@ -2750,6 +2750,7 @@ public class MPayment extends X_C_Payment
 	 * @return process message or null if there's error
 	 */
 	protected StringBuilder reverse(boolean accrual) {
+		Env.setContext(getCtx(), "#SIS_PaymentReversal", "Y"); //[SIS] - 9130 
 		if (!voidOnlinePayment())
 			return null;
 		
@@ -2882,6 +2883,7 @@ public class MPayment extends X_C_Payment
 		//	Update BPartner
 		if (creditManager != null)
 			creditManager.checkCreditStatus(accrual ? DOCACTION_Reverse_Accrual : DOCACTION_Reverse_Correct);
+		Env.setContext(getCtx(), "#SIS_PaymentReversal", "N"); //[SIS] - 9130
 		
 		return info;
 	}

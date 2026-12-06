@@ -3346,9 +3346,10 @@ public class MPayment extends X_C_Payment
 			+ "c.ISO_Code,p.PayAmt,"                            //  4..5
 			+ "currencyConvertPayment(p.C_Payment_ID,?,null,?),"//  6   #1, #2
 			+ "currencyConvertPayment(p.C_Payment_ID,?,paymentAvailable(p.C_Payment_ID),?),"  //  7   #3, #4
-			+ "p.MultiplierAP "
+			+ "p.MultiplierAP,p.sis_bgnumber,co.documentno as no_po "
 			+ "FROM C_Payment_v p"		//	Corrected for AP/AR
-			+ " INNER JOIN C_Currency c ON (p.C_Currency_ID=c.C_Currency_ID) "
+			+ " INNER JOIN C_Currency c ON (p.C_Currency_ID=c.C_Currency_ID)"
+			+ " LEFT JOIN C_Order co ON co.C_Order_ID = p.C_Order_ID "
 			+ "WHERE p.IsAllocated='N' AND p.Processed='Y'"
 			+ " AND p.C_Charge_ID IS NULL"		//	Prepayments OK
 			+ " AND p.C_BPartner_ID=?");                   		//      #5
@@ -3392,7 +3393,9 @@ public class MPayment extends X_C_Payment
 				if (available == null || available.signum() == 0)	//	nothing available
 					continue;
 				line.add(available);				//  4/6-ConvOpen/Available
-				line.add(Env.ZERO);					//  5/7-Applied
+				line.add(Env.ZERO);					//  5/7-Applied				
+				line.add(rs.getString("sis_bgnumber"));
+				line.add(rs.getString("no_po"));
 				//
 				data.add(line);
 			}

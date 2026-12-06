@@ -159,6 +159,8 @@ public class Allocation
 		columnNames.add(Msg.getMsg(Env.getCtx(), "ConvertedAmount"));
 		columnNames.add(Msg.getMsg(Env.getCtx(), "OpenAmt"));
 		columnNames.add(Msg.getMsg(Env.getCtx(), "AppliedAmt"));
+		columnNames.add("BG No.");
+		columnNames.add("PO No.");
 		
 		return columnNames;
 	}
@@ -182,6 +184,8 @@ public class Allocation
 		paymentTable.setColumnClass(i++, BigDecimal.class, true);       //  5-ConvAmt
 		paymentTable.setColumnClass(i++, BigDecimal.class, true);       //  6-ConvOpen
 		paymentTable.setColumnClass(i++, BigDecimal.class, false);      //  7-Allocated
+		paymentTable.setColumnClass(i++, String.class, true);      //  8-BG No
+		paymentTable.setColumnClass(i++, String.class, true);      //  9-PO No
 		//
 		i_payment = isMultiCurrency ? 7 : 5;
 		

@@ -159,8 +159,8 @@ public class Allocation
 		columnNames.add(Msg.getMsg(Env.getCtx(), "ConvertedAmount"));
 		columnNames.add(Msg.getMsg(Env.getCtx(), "OpenAmt"));
 		columnNames.add(Msg.getMsg(Env.getCtx(), "AppliedAmt"));
-		columnNames.add("BG No.");
-		columnNames.add("PO No.");
+		columnNames.add(Util.cleanAmp("BG No."));
+		columnNames.add(Util.cleanAmp("PO No."));
 		
 		return columnNames;
 	}

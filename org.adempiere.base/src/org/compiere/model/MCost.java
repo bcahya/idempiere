@@ -1946,7 +1946,7 @@ public class MCost extends X_M_Cost implements ICostInfo
 				if (CurrentQty.signum() < 0)
 				{
 					MAcctSchema as = MAcctSchema.get(getC_AcctSchema_ID());
-					throw new AverageCostingNegativeQtyException("Product="+MProduct.get(getM_Product_ID()).getName()+", Current Qty="+getCurrentQty()+", New Current Qty="+CurrentQty
+					throw new AverageCostingNegativeQtyException("Product="+ MProduct.get(getM_Product_ID()).getValue() + "-" + MProduct.get(getM_Product_ID()).getName()+", Current Qty="+getCurrentQty()+", New Current Qty="+CurrentQty
 							+", CostElement="+ce.getName()+", Schema="+as.getName());
 				}
 			}

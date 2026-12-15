@@ -24,6 +24,7 @@ package org.adempiere.webui.info;
 import static org.adempiere.webui.LayoutUtils.isLabelAboveInputForSmallWidth;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -71,6 +72,7 @@ import org.adempiere.webui.component.Tabbox;
 import org.adempiere.webui.component.Tabpanel;
 import org.adempiere.webui.component.Tabpanels;
 import org.adempiere.webui.component.Tabs;
+import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.WInfoWindowListItemRenderer;
 import org.adempiere.webui.component.WListItemRenderer;
 import org.adempiere.webui.component.WListbox;
@@ -114,6 +116,7 @@ import org.compiere.model.MInfoWindow;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MLookupInfo;
+import org.compiere.model.MMovementLine;
 import org.compiere.model.MProcess;
 import org.compiere.model.MReference;
 import org.compiere.model.MRole;
@@ -240,6 +243,8 @@ public class InfoWindow extends InfoPanel implements ValueChangeListener, EventL
 
 	/** parameters for {@link #setParameters(PreparedStatement, boolean)} */
 	private List<Object> m_preparedStatementParameters;
+	
+	private Textbox sumField;
 	
 	/**
 	 * @param WindowNo
@@ -1998,8 +2003,27 @@ public class InfoWindow extends InfoPanel implements ValueChangeListener, EventL
 		southBody.setClass("info");
 		south.appendChild(southBody);
 		southBody.appendChild(new Separator());
-		southBody.appendChild(confirmPanel);
-		southBody.appendChild(statusBar);
+		if(Env.getContextAsInt(Env.getCtx(), p_WindowNo, "M_MovementLine_ID") > 0 && 
+				infoWindow.getAD_InfoWindow_UU().equals("01a16ca1-dd97-7527-a5ce-46941323e250")) {			
+		    sumField = new Textbox();
+		    sumField.setReadonly(true);
+		    sumField.setWidth("150px");
+		    sumField.setStyle("text-align: right;margin:0 8px;");
+		    confirmPanel.appendChild(new Label("Qty ASI:"));
+		    confirmPanel.appendChild(sumField);
+		    
+		    Textbox movQty = new Textbox();
+		    movQty.setReadonly(true);
+		    movQty.setWidth("150px");
+		    movQty.setStyle("text-align: right;");
+		    MMovementLine movLine = new MMovementLine(Env.getCtx(), Env.getContextAsInt(Env.getCtx(), p_WindowNo, "M_MovementLine_ID"), null);
+		    movQty.setText(movLine.getMovementQty().setScale(2).toString());
+		    confirmPanel.appendChild(new Label("Target Qty"));
+		    confirmPanel.appendChild(movQty);
+		}
+
+	    southBody.appendChild(confirmPanel);
+	    southBody.appendChild(statusBar);
 	}
 
 	@Override
@@ -3448,6 +3472,7 @@ public class InfoWindow extends InfoPanel implements ValueChangeListener, EventL
 		}
 
 		super.tableChanged(event);
+	    updateSelectedSum();
 	}
 	
 	@Override
@@ -3456,6 +3481,7 @@ public class InfoWindow extends InfoPanel implements ValueChangeListener, EventL
 		super.onQueryCallback(event);
 		
 		enableExportButton();
+		updateSelectedSum();  
 	}
 		
 	
@@ -3829,6 +3855,34 @@ public class InfoWindow extends InfoPanel implements ValueChangeListener, EventL
 				throw new WrongValueException(editorTo.getComponent(), Msg.getMsg(Env.getCtx(), "Missing required parameters"));
 				
 		}
+	}
+	
+	/**
+	 * Sum SUM_COLUMN_NAME of all selected rows (current page) and show it in sumField
+	 */
+	protected void updateSelectedSum() {
+	    if (sumField == null || contentPanel == null || Env.getContextAsInt(Env.getCtx(), p_WindowNo, "M_MovementLine_ID") == 0 
+	    		|| !infoWindow.getAD_InfoWindow_UU().equals("01a16ca1-dd97-7527-a5ce-46941323e250"))
+	        return;
+
+	    BigDecimal sum = Env.ZERO;
+	    int col = getColumnIndex("QtyOnHand");
+	    if (col >= 0) {
+	        for (int row = 0; row < contentPanel.getRowCount(); row++) {
+	            Object id = contentPanel.getValueAt(row, 0);
+	            boolean selected = (id instanceof IDColumn idc && idc.isSelected())
+	                    || (id instanceof UUIDColumn uuc && uuc.isSelected());
+	            if (!selected)
+	                continue;
+
+	            Object v = contentPanel.getValueAt(row, col);
+	            if (v instanceof BigDecimal bd)
+	                sum = sum.add(bd);
+	            else if (v instanceof Number n)
+	                sum = sum.add(BigDecimal.valueOf(n.doubleValue()));
+	        }
+	    }
+	    sumField.setText(DisplayType.getNumberFormat(DisplayType.Quantity).format(sum));
 	}
 
 }

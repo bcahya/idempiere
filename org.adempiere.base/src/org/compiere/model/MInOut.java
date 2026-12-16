@@ -1331,13 +1331,12 @@ public class MInOut extends X_M_InOut implements DocAction, IDocsPostProcess
             return false;
         }
         // Set document type to C_DocTypeShipment_ID of RMA document type (sales transaction only)
-        if (isSOTrx() && getM_RMA_ID() != 0)
+        if (isSOTrx() && getM_RMA_ID() != 0 && Env.getContext(Env.getCtx(), "SIS_AfterCompleteRMA") == null)
         {
             MRMA rma = new MRMA(getCtx(), getM_RMA_ID(), get_TrxName());
             MDocType docType = MDocType.get(getCtx(), rma.getC_DocType_ID());
-            setC_DocType_ID(docType.getC_DocTypeShipment_ID());
-        }
-                
+            setC_DocType_ID(docType.getC_DocTypeShipment_ID());            
+        }       
         if (newRecord && isSOTrx())
         {
         	// Set ShipperAccount and FreightCharges 

@@ -249,12 +249,16 @@ public class MMovementLine extends X_M_MovementLine
 			}
 		}
 
-		// Enforce Qty Precision
-		if (newRecord || is_ValueChanged(COLUMNNAME_MovementQty))
-			setMovementQty(getMovementQty());
-		if (newRecord || is_ValueChanged(COLUMNNAME_QtyEntered) || is_ValueChanged(COLUMNNAME_C_UOM_ID))
-			setQtyEntered(getQtyEntered());
-
+		//[SIS] - 9299
+		MMovement m = (MMovement)getM_Movement();
+		if (m.get_ValueAsInt("SIS_POP_ID") <= 0) {
+			// Enforce Qty Precision
+			if (newRecord || is_ValueChanged(COLUMNNAME_MovementQty))
+				setMovementQty(getMovementQty());
+			if (newRecord || is_ValueChanged(COLUMNNAME_QtyEntered) || is_ValueChanged(COLUMNNAME_C_UOM_ID))
+				setQtyEntered(getQtyEntered());
+		}
+		
 		if (getM_AttributeSetInstanceTo_ID() == 0)
 		{
 			// For movement between locator, default M_AttributeSetInstanceTo_ID to M_AttributeSetInstance_ID   

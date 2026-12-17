@@ -145,7 +145,12 @@ public class MMovementLine extends X_M_MovementLine
 	@Override
 	public void setMovementQty (BigDecimal MovementQty)
 	{
-		if (MovementQty != null)
+		//[SIS] - 9299
+//		if (MovementQty != null)
+		MMovement m = getParent();
+		if (MovementQty != null
+				&& m.get_ValueAsInt("SIS_POP_ID") <= 0
+				&& !Env.getContext(getCtx(), "#SIS_GenerateMO").equalsIgnoreCase("Y"))
 		{
 			MProduct product = getProduct();
 			if (product != null)
@@ -249,12 +254,17 @@ public class MMovementLine extends X_M_MovementLine
 			}
 		}
 
-		// Enforce Qty Precision
-		if (newRecord || is_ValueChanged(COLUMNNAME_MovementQty))
-			setMovementQty(getMovementQty());
-		if (newRecord || is_ValueChanged(COLUMNNAME_QtyEntered) || is_ValueChanged(COLUMNNAME_C_UOM_ID))
-			setQtyEntered(getQtyEntered());
-
+		//[SIS] - 9299
+		MMovement m = (MMovement)getM_Movement();
+		if (m.get_ValueAsInt("SIS_POP_ID") <= 0
+				&& !Env.getContext(getCtx(), "#SIS_GenerateMO").equalsIgnoreCase("Y")) {
+			// Enforce Qty Precision
+			if (newRecord || is_ValueChanged(COLUMNNAME_MovementQty))
+				setMovementQty(getMovementQty());
+			if (newRecord || is_ValueChanged(COLUMNNAME_QtyEntered) || is_ValueChanged(COLUMNNAME_C_UOM_ID))
+				setQtyEntered(getQtyEntered());
+		}
+		
 		if (getM_AttributeSetInstanceTo_ID() == 0)
 		{
 			// For movement between locator, default M_AttributeSetInstanceTo_ID to M_AttributeSetInstance_ID   
@@ -371,13 +381,20 @@ public class MMovementLine extends X_M_MovementLine
 	 */
 	public void setQtyEntered(BigDecimal qtyEntered)
 	{
-		if (qtyEntered != null && getC_UOM_ID() != 0)
+		//[SIS] - 9299
+		MMovement m = getParent();
+		if (qtyEntered != null && getC_UOM_ID() != 0
+				&& m.get_ValueAsInt("SIS_POP_ID") <= 0
+				&& !Env.getContext(getCtx(), "#SIS_GenerateMO").equalsIgnoreCase("Y"))
 		{
 			int precision = MUOM.getPrecision(getCtx(), getC_UOM_ID());
 			qtyEntered = qtyEntered.setScale(precision, RoundingMode.HALF_UP);
 		}
 		super.setQtyEntered(qtyEntered);
-		setMovementQtyFromQtyEntered(qtyEntered);
+		if (m.get_ValueAsInt("SIS_POP_ID") <= 0
+				&& !Env.getContext(getCtx(), "#SIS_GenerateMO").equalsIgnoreCase("Y")) {
+			setMovementQtyFromQtyEntered(qtyEntered);
+		}
 	}	//	setQtyEntered
 	
 	/**

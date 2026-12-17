@@ -145,7 +145,10 @@ public class MMovementLine extends X_M_MovementLine
 	@Override
 	public void setMovementQty (BigDecimal MovementQty)
 	{
-		if (MovementQty != null)
+		//[SIS] - 9299
+//		if (MovementQty != null)
+		MMovement m = (MMovement)getM_Movement();
+		if (MovementQty != null && m.get_ValueAsInt("SIS_POP_ID") <= 0)
 		{
 			MProduct product = getProduct();
 			if (product != null)

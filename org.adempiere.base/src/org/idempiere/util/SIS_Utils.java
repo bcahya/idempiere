@@ -384,6 +384,11 @@ public class SIS_Utils {
 						      + "WHERE AD_Role_ID =" 
 						      + roleID
 						      + " AND ISActive = 'Y' " 
+						      + "UNION SELECT m_warehouse_id " 
+						      + "FROM SIS_UserWarehouse " 
+						      + "WHERE AD_User_ID =" 
+						      + Env.getAD_User_ID(m_ctx) 
+						      + " AND ISActive = 'Y' " 
 						      + ") ";
 				}
 			}

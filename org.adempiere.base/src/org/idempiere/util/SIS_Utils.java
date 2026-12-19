@@ -29,11 +29,14 @@ import org.compiere.model.MSysConfig;
 import org.compiere.model.MTable;
 import org.compiere.model.MWarehouse;
 import org.compiere.model.PO;
+import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DBException;
 import org.compiere.util.Env;
 
 public class SIS_Utils {
+
+	private static final CLogger log = CLogger.getCLogger(SIS_Utils.class);
 	
 	public static String convertListIntegerToWhereIn(List<Integer> list) {
 		StringBuilder sb = new StringBuilder();
@@ -319,6 +322,7 @@ public class SIS_Utils {
 
 	//[PSI] - 9433 (Warehouse Access on Login: filter warehouse dropdown by role/user access)
 	public static String getWarehouseAccessSql(int ad_client_id, int ad_role_id, int ad_user_id) {
+		log.info("getWarehouseAccessSql: client=" + ad_client_id + ", role=" + ad_role_id + ", user=" + ad_user_id);
 		if (ad_client_id <= 0 || ad_role_id <= 0)
 			return "";
 		// sysconfig gate - raw SQL because there is no session context yet at login time
@@ -328,21 +332,26 @@ public class SIS_Utils {
 		List<Object> cfg = getListObjectFromSQL(
 				"select value from ad_sysconfig where name=? and isactive='Y' and ad_client_id in (0, ?) order by ad_client_id desc limit 1",
 				params);
-		if (cfg.isEmpty() || !"Y".equalsIgnoreCase(String.valueOf(cfg.get(0))))
+		if (cfg.isEmpty() || !"Y".equalsIgnoreCase(String.valueOf(cfg.get(0)))) {
+			log.info("getWarehouseAccessSql: SIS_ActivateAccessDocBasedOnWarehouseAccess not enabled for client " + ad_client_id + " - no filter");
 			return "";
+		}
 		List<Integer> roleIDs = getIncludedRoles(ad_role_id);
 		List<Object> ignores = getListObjectFromSQL(
 				"select ad_role_id from ad_role where isactive='Y' and sis_isignorewarehouseaccess='Y' and ad_role_id in ("
 				+ convertListIntegerToWhereIn(roleIDs) + ")",
 				new ArrayList<>());
-		if (!ignores.isEmpty())
+		if (!ignores.isEmpty()) {
+			log.info("getWarehouseAccessSql: role(s) " + convertListIntegerToWhereIn(roleIDs) + " have SIS_IsIgnoreWarehouseAccess - no filter");
 			return "";
+		}
 		StringBuilder sb = new StringBuilder();
 		sb.append(" AND m_warehouse_id IN (SELECT m_warehouse_id FROM sis_rolewarehouse WHERE isactive='Y' AND ad_role_id IN (")
 			.append(convertListIntegerToWhereIn(roleIDs)).append(")");
 		if (ad_user_id > 0)
 			sb.append(" UNION SELECT m_warehouse_id FROM sis_userwarehouse WHERE isactive='Y' AND ad_user_id=").append(ad_user_id);
 		sb.append(")");
+		log.info("getWarehouseAccessSql: " + sb);
 		return sb.toString();
 	}
 

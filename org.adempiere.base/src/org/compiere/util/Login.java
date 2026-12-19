@@ -47,6 +47,7 @@ import org.compiere.model.MUserPreference;
 import org.compiere.model.ModelValidationEngine;
 import org.compiere.model.PO;
 import org.compiere.model.Query;
+import org.idempiere.util.SIS_Utils;
 
 /**
  *	Login Manager
@@ -374,6 +375,20 @@ public class Login
 	 */
 	public KeyNamePair[] getWarehouses (KeyNamePair org)
 	{
+		return getWarehouses (org, 0, 0, 0);
+	}
+
+	/**
+	 * Get Warehouses, optionally filtered by SIS warehouse access
+	 * (role level SIS_RoleWarehouse + user level SIS_UserWarehouse)
+	 * @param org organization
+	 * @param ad_role_id selected role, 0 = no access filter
+	 * @param ad_user_id user for user level warehouse access, 0 = ignore
+	 * @param ad_client_id client for the SIS_ActivateAccessDocBasedOnWarehouseAccess sysconfig gate, 0 = no filter
+	 * @return Array of Warehouse Info
+	 */
+	public KeyNamePair[] getWarehouses (KeyNamePair org, int ad_role_id, int ad_user_id, int ad_client_id)
+	{
 		if (org == null)
 			throw new IllegalArgumentException("Org missing");
 
@@ -382,6 +397,7 @@ public class Login
 		String sql = "SELECT M_Warehouse_ID, Name FROM M_Warehouse "
 			+ "WHERE AD_Org_ID=? AND IsActive='Y' "
 			+ " AND "+I_M_Warehouse.COLUMNNAME_IsInTransit+"='N' " // do not show in transit warehouses - teo_sarca [ 2867246 ]
+			+ SIS_Utils.getWarehouseAccessSql(ad_client_id, ad_role_id, ad_user_id)
 			+ "ORDER BY Name";
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;

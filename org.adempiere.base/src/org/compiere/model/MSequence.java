@@ -577,10 +577,11 @@ public class MSequence extends X_AD_Sequence
 		catch (Exception e)
 		{
 			s_log.log(Level.SEVERE, "(DocType) [" + trxName + "]", e);
+			//[SIS] - 9435
 			if (DBException.isTimeout(e))
-				throw new AdempiereException("GenerateDocumentNoTimeOut", e);
+				throw new AdempiereException("GenerateDocumentNoTimeOut Sequence Name: "+seq.getName(), e);
 			else
-				throw new AdempiereException("GenerateDocumentNoError", e);
+				throw new AdempiereException("GenerateDocumentNoError Sequence Name: "+seq.getName(), e);
 		}
 		finally
 		{

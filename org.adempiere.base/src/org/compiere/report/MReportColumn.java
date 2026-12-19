@@ -206,6 +206,11 @@ public class MReportColumn extends X_PA_ReportColumn
 			return " AND UserElement1_ID="+getUserElement1_ID(); // Not Tree
 		else if (MReportColumn.ELEMENTTYPE_UserColumn2.equals(et))
 			return " AND UserElement2_ID="+getUserElement2_ID(); // Not Tree
+		
+		//[SIS] - 9238
+		else if (MReportColumn.ELEMENTTYPE_CostCenter.equals(et))
+			ID = getC_CostCenter_ID();
+		
 		// Financial Report Source with Type Combination
 		else if (MReportColumn.ELEMENTTYPE_Combination.equals(et))
 			return getWhereCombination(PA_Hierarchy_ID);
@@ -348,6 +353,17 @@ public class MReportColumn extends X_PA_ReportColumn
 		} else
 			if (isIncludeNullsUserElement2())
 				whcomb.append(" AND UserElement2_ID IS NULL");
+		
+		//[SIS] - 9238
+		if (getC_CostCenter_ID() > 0) {
+			String whtree = "C_CostCenter_ID=" + getC_CostCenter_ID(); // No Tree
+			if (isSIS_IsIncludeNullsCostCenter())
+				whcomb.append(" AND (C_CostCenter_ID IS NULL OR ").append(whtree).append(")");
+			else
+				whcomb.append(" AND ").append(whtree);
+		} else
+			if (isSIS_IsIncludeNullsCostCenter())
+				whcomb.append(" AND C_CostCenter_ID IS NULL");
 
 		return whcomb.toString();
 	}

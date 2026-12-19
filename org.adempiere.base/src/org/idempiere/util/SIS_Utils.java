@@ -329,10 +329,12 @@ public class SIS_Utils {
 		List<Object> params = new ArrayList<>();
 		params.add("SIS_ActivateAccessDocBasedOnWarehouseAccess");
 		params.add(ad_client_id);
-		List<Object> cfg = getListObjectFromSQL(
+		// getListObjectFromSQL returns one LinkedHashMap per row (column->value), so read via getMapFromSQL
+		LinkedHashMap<String, Object> cfg = getMapFromSQL(
 				"select value from ad_sysconfig where name=? and isactive='Y' and ad_client_id in (0, ?) order by ad_client_id desc limit 1",
 				params);
-		if (cfg.isEmpty() || !"Y".equalsIgnoreCase(String.valueOf(cfg.get(0)))) {
+		Object cfgValue = cfg.get("value");
+		if (cfgValue == null || !"Y".equalsIgnoreCase(String.valueOf(cfgValue))) {
 			log.info("getWarehouseAccessSql: SIS_ActivateAccessDocBasedOnWarehouseAccess not enabled for client " + ad_client_id + " - no filter");
 			return "";
 		}

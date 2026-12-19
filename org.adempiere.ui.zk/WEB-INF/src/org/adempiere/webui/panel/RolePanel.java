@@ -748,7 +748,7 @@ public class RolePanel extends Window implements EventListener<Event>, Deferrabl
             int roleId = 0;
             Comboitem lstItemRole = lstRole.getSelectedItem();
             if (lstItemRole != null && lstItemRole.getValue() != null)
-                roleId = Integer.parseInt(String.valueOf(lstItemRole.getValue()));
+                roleId = Integer.parseInt(String.valueOf((Object) lstItemRole.getValue()));
             KeyNamePair warehouseKNPairs[] = login.getWarehouses(organisationKNPair, roleId,
                 Env.getContextAsInt(m_ctx, Env.AD_USER_ID), Env.getContextAsInt(m_ctx, Env.AD_CLIENT_ID));
             if(warehouseKNPairs != null && warehouseKNPairs.length > 0)

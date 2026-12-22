@@ -19,6 +19,7 @@ package org.compiere.report;
 import java.sql.ResultSet;
 import java.util.Properties;
 
+import org.compiere.model.MFactAcct;
 import org.compiere.model.X_PA_ReportSource;
 
 /**
@@ -110,7 +111,7 @@ public class MReportSource extends X_PA_ReportSource
 		
 		//[SIS] - 9238
 		else if (MReportColumn.ELEMENTTYPE_CostCenter.equals(et))
-			ID = getC_CostCenter_ID();
+			return MFactAcct.COLUMNNAME_C_CostCenter_ID + "=" + getC_CostCenter_ID();
 		
 		// Financial Report Source with Type Combination
 		else if (MReportSource.ELEMENTTYPE_Combination.equals(et))

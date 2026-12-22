@@ -744,7 +744,13 @@ public class RolePanel extends Window implements EventListener<Event>, Deferrabl
 				initDefault=m_userpreference.getProperty( UserPreference.P_WAREHOUSE );
 			}
             KeyNamePair organisationKNPair = new KeyNamePair(Integer.valueOf((String)lstItemOrganisation.getValue()), lstItemOrganisation.getLabel());
-            KeyNamePair warehouseKNPairs[] = login.getWarehouses(organisationKNPair);
+            //[PSI] - 9433 filter warehouse dropdown by role/user warehouse access
+            int roleId = 0;
+            Comboitem lstItemRole = lstRole.getSelectedItem();
+            if (lstItemRole != null && lstItemRole.getValue() != null)
+                roleId = Integer.parseInt(String.valueOf((Object) lstItemRole.getValue()));
+            KeyNamePair warehouseKNPairs[] = login.getWarehouses(organisationKNPair, roleId,
+                Env.getContextAsInt(m_ctx, Env.AD_USER_ID), Env.getContextAsInt(m_ctx, Env.AD_CLIENT_ID));
             if(warehouseKNPairs != null && warehouseKNPairs.length > 0)
             {
                 for(int i = 0; i < warehouseKNPairs.length; i++)

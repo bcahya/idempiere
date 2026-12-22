@@ -399,12 +399,14 @@ public class SIS_Utils {
 		}
 		
 		//[PSI] - 7622 (Warehouse Access)
+		//[PSI] - 9433: restricted to grid queries only. Non-grid (dropdown/lookup) M_Warehouse
+		//queries are filtered per DocType by AD_Val_Rule 1000200/1000201 - the hook below has
+		//no DocType context and would override the per-field semantics.
 		String sqlAddWH = "";
 		if (MSysConfig.getBooleanValue("SIS_ActivateAccessDocBasedOnWarehouseAccess", false, Env.getAD_Client_ID(m_ctx))
-				&& ((isGrid 
-						&& t.columnExistsInDB(MOrder.COLUMNNAME_DocStatus)
-						&& t.columnExistsInDB(MOrder.COLUMNNAME_DocumentNo)) 
-						|| (!isGrid && m_tableName.equalsIgnoreCase(MWarehouse.Table_Name)))
+				&& isGrid
+				&& t.columnExistsInDB(MOrder.COLUMNNAME_DocStatus)
+				&& t.columnExistsInDB(MOrder.COLUMNNAME_DocumentNo)
 			) {
 			for (int roleID: roleIDs) {
 				MRole r = MRole.get(m_ctx, roleID);

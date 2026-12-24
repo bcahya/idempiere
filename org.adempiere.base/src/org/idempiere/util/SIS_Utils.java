@@ -348,11 +348,11 @@ public class SIS_Utils {
 			return "";
 		}
 		StringBuilder sb = new StringBuilder();
-		sb.append(" AND m_warehouse_id IN (SELECT m_warehouse_id FROM sis_rolewarehouse WHERE isactive='Y' AND ad_role_id IN (")
+		sb.append(" AND (m_warehouse_id is null or m_warehouse_id IN (SELECT m_warehouse_id FROM sis_rolewarehouse WHERE isactive='Y' AND ad_role_id IN (")
 			.append(convertListIntegerToWhereIn(roleIDs)).append(")");
 		if (ad_user_id > 0)
 			sb.append(" UNION SELECT m_warehouse_id FROM sis_userwarehouse WHERE isactive='Y' AND ad_user_id=").append(ad_user_id);
-		sb.append(")");
+		sb.append("))");
 		log.info("getWarehouseAccessSql: " + sb);
 		return sb.toString();
 	}

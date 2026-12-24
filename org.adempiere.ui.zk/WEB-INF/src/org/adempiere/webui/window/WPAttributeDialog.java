@@ -383,10 +383,15 @@ public class WPAttributeDialog extends Window implements EventListener<Event>
 			else
 				cbNewEdit.setLabel(Msg.getMsg(Env.getCtx(), "EditRecord"));
 			cbNewEdit.addEventListener(Events.ON_CHECK, this);
-			if (Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_MovementLine_ID") == 0 && !checkInventoryNegative()) {			
+			if (Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_MovementLine_ID") == 0 && 
+					!checkInventoryNegative() &&
+					Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_RMALine_ID") == 0 && 
+					Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "C_OrderLine_ID") == 0
+					) {			
 				row.appendChild(cbNewEdit);
 			}
-			if (Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_InOutLine_ID") == 0) {			
+			if (Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_InOutLine_ID") ==0 ||
+					Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_RMALine_ID") > 0) {			
 				bSelect.setLabel(Msg.getMsg(Env.getCtx(), "SelectExisting"));
 				if (ThemeManager.isUseFontIconForImage())
 					bSelect.setIconSclass(Icon.getIconSclass(Icon.PATTRIBUTE));
@@ -460,7 +465,10 @@ public class WPAttributeDialog extends Window implements EventListener<Event>
 					row = new Row();
 					row.setParent(rows);
 					m_row++;
-					if(Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_MovementLine_ID") == 0 && !checkInventoryNegative()) {					
+					if(Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_MovementLine_ID") == 0 &&
+						!checkInventoryNegative() && Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_RMALine_ID") == 0 &&
+						Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "C_OrderLine_ID") == 0
+							) {					
 						row.appendChild(bLot);
 					}
 					bLot.addEventListener(Events.ON_CLICK, this);
@@ -555,7 +563,8 @@ public class WPAttributeDialog extends Window implements EventListener<Event>
 			fieldLotString.setDisabled(true);
 		}
 		
-		if (Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_InOutLine_ID") > 0) {
+		if (Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_InOutLine_ID") > 0 &&
+				Env.getContextAsInt(Env.getCtx(), m_WindowNoParent, "M_RMALine_ID") > 0) {
 			cbNewEdit.setDisabled(true);
 			fieldLot.setDisabled(true);
 		}

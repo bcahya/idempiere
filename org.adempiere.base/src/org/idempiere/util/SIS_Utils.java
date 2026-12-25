@@ -348,7 +348,7 @@ public class SIS_Utils {
 			return "";
 		}
 		StringBuilder sb = new StringBuilder();
-		sb.append(" AND (m_warehouse_id is null or m_warehouse_id IN (SELECT m_warehouse_id FROM sis_rolewarehouse WHERE isactive='Y' AND ad_role_id IN (")
+		sb.append(" AND (m_warehouse_id IN (SELECT m_warehouse_id FROM sis_rolewarehouse WHERE isactive='Y' AND ad_role_id IN (")
 			.append(convertListIntegerToWhereIn(roleIDs)).append(")");
 		if (ad_user_id > 0)
 			sb.append(" UNION SELECT m_warehouse_id FROM sis_userwarehouse WHERE isactive='Y' AND ad_user_id=").append(ad_user_id);
@@ -419,8 +419,9 @@ public class SIS_Utils {
 					whs.add(MOrder.COLUMNNAME_M_Warehouse_ID);
 				}
 				for (String colWH: whs) {
+					String col = m_tableName+"."+colWH;
 					sqlAddWH += 
-							" AND "+m_tableName+"."+colWH
+							" AND ("+col+" is null or "+col
 							+ " IN (SELECT m_warehouse_id " 
 						      + "FROM SIS_RoleWarehouse " 
 						      + "WHERE AD_Role_ID =" 
@@ -431,7 +432,7 @@ public class SIS_Utils {
 						      + "WHERE AD_User_ID =" 
 						      + Env.getAD_User_ID(m_ctx) 
 						      + " AND ISActive = 'Y' " 
-						      + ") ";
+						      + ")) ";
 				}
 			}
 			sqlAdd += sqlAddWH;

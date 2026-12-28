@@ -790,4 +790,31 @@ public interface I_PA_ReportColumn
 	  * User defined accounting Element
 	  */
 	public int getUserElement2_ID();
+	
+	//[SIS] - 9238
+	/** Column name C_CostCenter_ID */
+    public static final String COLUMNNAME_C_CostCenter_ID = "C_CostCenter_ID";
+
+	/** Set C_CostCenteranization.
+	  * C_CostCenteranizational entity within tenant
+	  */
+	public void setC_CostCenter_ID (int C_CostCenter_ID);
+
+	/** Get C_CostCenteranization.
+	  * C_CostCenteranizational entity within tenant
+	  */
+	public int getC_CostCenter_ID();
+	
+	/** Column name IsIncludeNullsCostCenter */
+    public static final String COLUMNNAME_SIS_IsIncludeNullsCostCenter = "SIS_IsIncludeNullsCostCenter";
+
+	/** Set Include Nulls in CostCenter.
+	  * Include nulls in the selection of the activity
+	  */
+	public void setSIS_IsIncludeNullsCostCenter (boolean isSIS_IsIncludeNullsCostCenter);
+
+	/** Get Include Nulls in CostCenter.
+	  * Include nulls in the selection of the activity
+	  */
+	public boolean isSIS_IsIncludeNullsCostCenter();
 }

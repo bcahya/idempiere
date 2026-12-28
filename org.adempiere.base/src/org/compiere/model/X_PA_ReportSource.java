@@ -942,4 +942,57 @@ public class X_PA_ReportSource extends PO implements I_PA_ReportSource, I_Persis
 			 return 0;
 		return ii.intValue();
 	}
+	
+	//[SIS] - 9238
+	@Deprecated(since="13") // use better methods with cache
+	public org.compiere.model.I_C_CostCenter getC_CostCenter() throws RuntimeException
+	{
+		return (org.compiere.model.I_C_CostCenter)MTable.get(getCtx(), org.compiere.model.I_C_CostCenter.Table_ID)
+			.getPO(getC_CostCenter_ID(), get_TrxName());
+	}
+
+	/** Set Project.
+		@param C_CostCenter_ID Financial Project
+	*/
+	public void setC_CostCenter_ID (int C_CostCenter_ID)
+	{
+		if (C_CostCenter_ID < 1)
+			set_Value (COLUMNNAME_C_CostCenter_ID, null);
+		else
+			set_Value (COLUMNNAME_C_CostCenter_ID, Integer.valueOf(C_CostCenter_ID));
+	}
+
+	/** Get Project.
+		@return Financial Project
+	  */
+	public int getC_CostCenter_ID()
+	{
+		Integer ii = (Integer)get_Value(COLUMNNAME_C_CostCenter_ID);
+		if (ii == null)
+			 return 0;
+		return ii.intValue();
+	}
+	
+	/** Set Include Nulls in CostCenter.
+		@param IsSIS_IsIncludeNullsCostCenter Include nulls in the selection of the costcenter
+	*/
+	public void setSIS_IsIncludeNullsCostCenter (boolean IsSIS_IsIncludeNullsCostCenter)
+	{
+		set_Value (COLUMNNAME_SIS_IsIncludeNullsCostCenter, Boolean.valueOf(IsSIS_IsIncludeNullsCostCenter));
+	}
+	
+	/** Get Include Nulls in CostCenter.
+		@return Include nulls in the selection of the activity
+	  */
+	public boolean isSIS_IsIncludeNullsCostCenter()
+	{
+		Object oo = get_Value(COLUMNNAME_SIS_IsIncludeNullsCostCenter);
+		if (oo != null)
+		{
+			 if (oo instanceof Boolean)
+				 return ((Boolean)oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
 }
